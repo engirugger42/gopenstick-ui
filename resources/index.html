@@ -1,0 +1,90 @@
+<head>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<link rel="icon" href="/static/favicon.ico" sizes="32x32">
+<h1>OpenStick UI</h1>
+<h2>{{.Title}}</h2>
+
+<p>[<a href="/">Home</a>]</p>
+
+<form method="post" action="/scan">
+  <button type="submit">Scan Wifi Networks</button>
+</form>
+
+<div class="pair">
+    <div class="table-wrap">
+        <table>
+            <caption>Existing Wi-Fi Profiles</caption>
+            <thead>
+                <tr>
+                    <th scope="col"><span class="sr-only">Select</span></th>
+                    <th scope="col">Name</th>
+                    <th scope="col">Active</th>
+                </tr>
+            </thead>
+            <tbody>
+            {{range $i, $p := .Profiles}}
+            <tr>
+                <td>
+                {{if eq $p.Active "yes"}}
+                    <span class="badge">Connected</span>
+                {{else}}
+                    <form method="post" class="row-form">
+                        <input type="hidden" name="uuid" value="{{$p.UUID}}">
+                        <input type="hidden" name="name" value="{{$p.Name}}">
+                        <button type="submit" formaction="/profile-connect" aria-label="Connect to {{$p.Name}}">Connect</button>
+                        <button type="submit" class="btn-icon" formaction="/profile-remove" formnovalidate
+                                data-confirm="Delete profile {{$p.Name}}?">
+                            <img src="/static/remove.png" alt="" width="16" height="16">
+                        </button>
+                    </form>
+                {{end}}
+                </td>
+                <td><label>{{if $p.Name}}{{$p.Name}}{{else}}(hidden){{end}}</label></td>
+                <td><label>{{if $p.Active}}{{$p.Active}}{{else}}(hidden){{end}}</label></td>
+            </tr>
+            {{else}}
+            <tr><td colspan="4">No existing profiles.</td></tr>
+            {{end}}
+            </tbody>
+        </table>
+    </div>
+
+    <form method="post" action="/connect">
+        <div class="table-wrap">
+            <table>
+                <caption>Wi-Fi Networks in Range</caption>
+                <thead>
+                    <tr>
+                        <th scope="col"><span class="sr-only">Select</span></th>
+                        <th scope="col">SSID</th>
+                        <th scope="col">Signal</th>
+                        <th scope="col">Security</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {{range $i, $ap := .Networks}}
+                <tr>
+                    <td>
+                    <input type="radio" name="net-index" id="net-{{$i}}" value="{{$i}}">
+                    </td>
+                    <td><label for="net-{{$i}}">{{if $ap.SSID}}{{$ap.SSID}}{{else}}(hidden){{end}}</label></td>
+                    <td>{{$ap.Signal}}%</td>
+                    <td>{{$ap.Security}}</td>
+                </tr>
+                {{else}}
+                <tr><td colspan="4">No networks found — hit Scan</td></tr>
+                {{end}}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="actions">
+            <div class="field">
+                <label for="psk">Password</label>
+                <input type="password" id="psk" name="psk" maxlength="63" autocomplete="off">
+            </div>
+            <button type="submit">Connect</button>
+        </div>
+    </form>
+</div>
